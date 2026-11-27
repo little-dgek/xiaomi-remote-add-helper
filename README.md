@@ -35,24 +35,33 @@ and the small tool that finally paired it by calling `BluetoothDevice.createBond
 
 The ADB shell user has `net_bt_admin`, enough to call `createBond` through reflection (the `int transport` overload is hidden API).
 
-```bash
-# Android SDK + JDK on the computer
-SDK=~/Library/Android/sdk
-javac --release 8 -cp $SDK/platforms/android-36/android.jar -d out tools/Bond.java
-$SDK/build-tools/<version>/d8 --min-api 30 --lib $SDK/platforms/android-36/android.jar --output . out/Bond.class
+### Step by step
 
-adb push classes.dex /data/local/tmp/bond.dex
-# 1) put the remote next to the box, 2) forget it on any other host (a BLE remote talks to one host),
-# 3) run this and PRESS BUTTONS ON THE REMOTE for ~30 s:
-adb shell 'CLASSPATH=/data/local/tmp/bond.dex app_process /system/bin Bond AA:BB:CC:DD:EE:FF'
-adb shell rm /data/local/tmp/bond.dex
-```
+**What you need:** a computer on the same network as the box, `adb` (Android platform-tools), a JDK 8+ (`javac`), and an Android SDK
+with one platform and build-tools (`sdkmanager "platforms;android-34" "build-tools;34.0.0"`). Steps 5 and 6 use a Mac; on other systems find the remote's address any other way you like.
+
+1. **Turn on ADB on the box:** Settings → Device Preferences → About → tap *Build* 7 times; then Settings → Device Preferences → Developer options → enable *USB debugging* (and *ADB over network* / network debugging if present).
+   Note the box's IP address (Settings → Network).
+2. **Connect:** `adb connect <box-ip>:5555`. If the box shows an "Allow USB debugging?" prompt, accept it (needs a working remote, or the Google TV phone app / a USB mouse).
+   Check with `adb devices` (state must be `device`).
+3. **Build the helper (once):** `./tools/build.sh` creates `tools/bond.dex`. Set `ANDROID_HOME` if your SDK is not in the default location.
+4. **Put it on the box:** `adb push tools/bond.dex /data/local/tmp/bond.dex`
+5. **Find the remote's Bluetooth address** (format `AA:BB:CC:DD:EE:FF`). macOS hides it from apps, so use one of these:
+   - **Mac:** pair the remote with the Mac (System Settings → Bluetooth, hold the pairing buttons if it does not show), run
+     `system_profiler SPBluetoothDataType | grep -A6 "<remote name>"` and copy `Address`. Then click *Forget* in Bluetooth settings, so the remote is free again.
+   - **Android phone:** the free *nRF Connect* app lists nearby devices with their MAC addresses; look for `MI RC` / `小米蓝牙语音遥控器`.
+   - Optional sanity check (Mac): `./tools/build-ble-watch.sh` then `tail -f tools/ble-watch.txt` shows whether the remote is advertising at all and under which name (it prints an ID prefix, not the address).
+6. **Bond.** Put the remote 10–20 cm from the box. Run (replace the address):
+   ```bash
+   adb shell 'CLASSPATH=/data/local/tmp/bond.dex app_process /system/bin Bond AA:BB:CC:DD:EE:FF'
+   ```
+   **While it runs (about 30 s), press the remote's buttons repeatedly** (Home, OK, Back). Without key presses the first attempt timed out.
+7. **Check the result:** `bond=12` in the output means bonded. The remote should now control the box. If it stays at `bond=11` and ends with `bond=10`, repeat step 6 and press buttons right away.
+8. **Clean up:** `adb shell rm /data/local/tmp/bond.dex`, and turn network ADB off.
 
 Output on success: `createBond=true`, `bond=11` (bonding), then `bond=12` (bonded). Without pressing keys the first attempt
 timed out (`bond=10` after 30 s); the second attempt, with key presses, bonded in about 2 seconds.
 The box then logged `MIBT.RcGuideView: doSuccess`, and an input device named after the remote appeared in `dumpsys input`.
-
-Remote address: find it with the BLE watcher, or in `dumpsys bluetooth_manager` after a scan.
 
 ## Firmware update of the remote
 
