@@ -76,7 +76,9 @@
 | Файл | Что делает |
 |---|---|
 | `tools/Bond.java` | вызывает `createBond(<адрес>, TRANSPORT_LE)` на приставке и 30 с печатает состояние привязки |
+| `tools/build.sh` | собирает `Bond.java` в `tools/bond.dex` (сам находит Android SDK, платформу и build-tools) |
 | `tools/ble-watch.swift` | BLE-сканер для macOS: выводит HID-устройства и смену имён (собирается со встроенным `Info.plist`) |
+| `tools/build-ble-watch.sh` | macOS: собирает сканер и запускает его в Terminal.app на 150 с, вывод в `tools/ble-watch.txt` |
 
 Заметки про Mac: macOS завершает Bluetooth-приложения без `NSBluetoothAlwaysUsageDescription`, поэтому `ble-watch.swift` собирается со встроенным
 `tools/Info.plist` (`-Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker tools/Info.plist`) и запускается из приложения с разрешением на Bluetooth

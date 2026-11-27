@@ -76,7 +76,9 @@ and a bad flash can brick the remote.
 | File | What it does |
 |---|---|
 | `tools/Bond.java` | calls `createBond(<address>, TRANSPORT_LE)` on the box and prints the bond state for 30 s |
+| `tools/build.sh` | builds `Bond.java` into `tools/bond.dex` (auto-detects the Android SDK, platform and build-tools) |
 | `tools/ble-watch.swift` | macOS BLE scanner that prints HID devices and name changes (build with the embedded `Info.plist`) |
+| `tools/build-ble-watch.sh` | macOS: builds the scanner and runs it in Terminal.app for 150 s, output in `tools/ble-watch.txt` |
 
 Mac notes: macOS kills Bluetooth apps that lack `NSBluetoothAlwaysUsageDescription`, so `ble-watch.swift` is linked with an embedded
 `tools/Info.plist` (`-Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker tools/Info.plist`) and needs to be launched from an app that
