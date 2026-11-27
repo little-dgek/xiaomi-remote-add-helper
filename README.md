@@ -9,6 +9,11 @@ and the small tool that finally paired it by calling `BluetoothDevice.createBond
 > **Status:** worked on one box and one remote. This is a field report, not an official Xiaomi procedure.
 > It does not root the box, change any firmware, or touch the bootloader.
 
+**Is this your problem?** Mi Box S remote won't pair · "Add accessory" finds nothing · Xiaomi RC not found · Mijia / Mi TV Bluetooth voice remote
+(`XMRM-006`, `XMRM-00A`, `XMRM-002`, `RC001`, `RC003`, `小米蓝牙语音遥控器`, `MI RC`) not connecting to Mi Box S / Android TV ·
+`Bluetooth sharing not supported on this device` · `MIBT.RcService` · `firmware didn't exist` ·
+remote stopped pairing after being unpaired. **Jump to [Step by step](#step-by-step).**
+
 ## Symptoms
 
 - The "Add accessory" screen stayed open, the remote never appeared, nothing was paired.
